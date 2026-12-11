@@ -9,7 +9,8 @@
     "test": "ng test",
     "server": "node app.cjs",
     "server:dev": "node --watch app.cjs",
-    "db:setup": "node server/db/setup.js"
+    "db:setup": "node server/db/setup.js",
+    "package": "node scripts/package.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
