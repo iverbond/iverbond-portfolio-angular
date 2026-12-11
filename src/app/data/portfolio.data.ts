@@ -44,7 +44,7 @@ export const PORTFOLIO: Portfolio = {
       role: 'Fondateur · Développeur principal',
       stack: ['Angular', 'Node.js', 'API REST', 'Paiements'], // ✎
       url: 'https://vendornix.com', // ✎
-      accent: '#d9a35b',
+      accent: '#1e7fcb',
     },
     {
       name: 'OpenLens Media',
@@ -52,7 +52,7 @@ export const PORTFOLIO: Portfolio = {
       pitch: 'Un média qui ouvre l’objectif : histoires, reportages et regards qu’on ne voit pas ailleurs.', // ✎
       role: 'Fondateur · Direction produit',
       stack: ['Web', 'Contenu', 'Vidéo', 'Communauté'], // ✎
-      accent: '#7fa7c9',
+      accent: '#14a89b',
     },
   ],
 

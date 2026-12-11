@@ -1,32 +1,70 @@
 /* Permet d'animer le changement de teinte de la lentille */
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #e6b980; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #1e7fcb; }
 
-/* ───────────── Design tokens ───────────── */
+/* ───────────── Design tokens ─────────────
+ * Palette signature : bleu marine, bleu azur, bleu-vert.
+ * Change ces trois valeurs ici, tout le site et le back office suivent.
+ */
 :root {
-  --bg: #0c0b0a;
-  --bg-soft: #14120f;
-  --ink: #f3ece0;
-  --muted: rgba(243, 236, 224, 0.62);
-  --faint: rgba(243, 236, 224, 0.34);
-  --line: rgba(243, 236, 224, 0.12);
-  --pro: #d9a35b;
-  --perso: #e07a5f;
-  --accent: #e6b980;
+  --navy: #203a5f;
+  --brand: #1e7fcb;   /* bleu azur : couleur principale (facette Pro) */
+  --teal: #14a89b;    /* bleu qui tend vers le vert (facette Perso) */
+  --signature: linear-gradient(120deg, var(--navy), var(--brand) 55%, var(--teal));
   --serif: 'Fraunces', 'Times New Roman', serif;
   --sans: 'Inter', system-ui, -apple-system, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(1.25rem, 5vw, 5rem);
   --maxw: 1320px;
-  color-scheme: dark;
-  transition: --accent 0.6s;
 }
-html[data-lens='pro'] { --accent: var(--pro); }
-html[data-lens='perso'] { --accent: var(--perso); }
+
+/* Thème sombre (par défaut) */
+:root, html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #08111d;
+  --bg-soft: #0f1b2c;
+  --hover: #16253b;
+  --ink: #eef4fb;
+  --muted: rgba(238, 244, 251, 0.66);
+  --faint: rgba(238, 244, 251, 0.4);
+  --line: rgba(238, 244, 251, 0.1);
+  --line-strong: rgba(238, 244, 251, 0.2);
+  --pro: var(--brand);
+  --pro-ink: #5eaeea;
+  --perso: var(--teal);
+  --perso-ink: #3fd1c2;
+  --on-accent: #ffffff;
+  --grain: 0.06;
+}
+
+/* Thème clair */
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f7fb;
+  --bg-soft: #ffffff;
+  --hover: #e6eef7;
+  --ink: #102540;
+  --muted: rgba(16, 37, 64, 0.7);
+  --faint: rgba(16, 37, 64, 0.48);
+  --line: rgba(16, 37, 64, 0.1);
+  --line-strong: rgba(16, 37, 64, 0.22);
+  --pro: var(--brand);
+  --pro-ink: #16609b;
+  --perso: #0f8f84;
+  --perso-ink: #0b6f66;
+  --on-accent: #ffffff;
+  --grain: 0.035;
+}
+
+html { --accent: var(--pro); --accent-ink: var(--pro-ink); }
+:root, html[data-theme='dark'] { --signature-text: linear-gradient(110deg, #9fd0f5, #5eaeea 45%, #3fd1c2); }
+html[data-theme='light'] { --signature-text: linear-gradient(110deg, #203a5f, #1e7fcb 50%, #14a89b); }
+html[data-lens='perso'] { --accent: var(--perso); --accent-ink: var(--perso-ink); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; transition: --accent .6s; }
 body {
   margin: 0;
+  transition: background-color .5s, color .5s;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
@@ -42,7 +80,7 @@ body::after {
   inset: -50%;
   pointer-events: none;
   z-index: 100;
-  opacity: 0.06;
+  opacity: var(--grain);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 1.2s steps(6) infinite;
 }
@@ -53,7 +91,7 @@ body::after {
   60% { transform: translate(-2%, -1%); }
   80% { transform: translate(3%, 3%); }
 }
-::selection { background: var(--accent); color: var(--bg); }
+::selection { background: var(--accent); color: var(--on-accent); }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
@@ -70,13 +108,17 @@ button { font: inherit; color: inherit; }
 .display {
   font-family: var(--serif); font-weight: 300; line-height: 1.02; letter-spacing: -0.02em;
   font-size: clamp(2.6rem, 7vw, 6rem); margin: 1.25rem 0 0;
-  em { font-style: italic; color: var(--accent); transition: color 0.6s; }
+  em {
+    font-style: italic; color: var(--accent-ink);
+    background: var(--signature-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    padding-right: .08em;
+  }
 }
 .tag {
   display: inline-block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
   padding: 0.3rem 0.7rem; border-radius: 99px; border: 1px solid currentColor;
-  &.pro { color: var(--pro); }
-  &.perso { color: var(--perso); }
+  &.pro { color: var(--pro-ink); }
+  &.perso { color: var(--perso-ink); }
 }
 /* Éléments écartés par la lentille : estompés, pas supprimés */
 .dimmed, .reveal.is-in.dimmed { opacity: 0.16; filter: grayscale(1); }
@@ -89,7 +131,6 @@ button { font: inherit; color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }

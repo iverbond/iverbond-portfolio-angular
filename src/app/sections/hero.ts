@@ -1,17 +1,18 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { PORTFOLIO } from '../data/portfolio.data';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { PortfolioStore } from '../shared/portfolio.store';
 
 @Component({
   selector: 'app-hero',
   template: `
+    @let p = data().profile;
     <header class="hero" id="top">
       <div class="glow" aria-hidden="true"></div>
       <div class="container grid">
         <div class="copy">
           <p class="hello">Bonjour, je suis</p>
           <h1 class="name" [attr.aria-label]="p.name">
-            @for (ch of letters; track $index) {
-              <span aria-hidden="true" [style.animation-delay.ms]="200 + $index * 70">{{ ch }}</span>
+            @for (ch of letters(); track $index) {
+              <span class="l" aria-hidden="true"><span class="in" [style.animation-delay.ms]="200 + $index * 70">{{ ch }}</span></span>
             }
           </h1>
           <p class="roles" aria-live="polite">
@@ -39,7 +40,7 @@ import { PORTFOLIO } from '../data/portfolio.data';
     <div class="marquee" aria-hidden="true">
       <div class="track">
         @for (_ of [0, 1]; track $index) {
-          @for (v of words; track $index) {
+          @for (v of words(); track $index) {
             <span>{{ v }}</span><i>✦</i>
           }
         }
@@ -57,7 +58,8 @@ import { PORTFOLIO } from '../data/portfolio.data';
     .grid { position: relative; display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
     .hello { margin: 0; color: var(--muted); letter-spacing: .1em; animation: fade 1s .1s both; }
     .name { font-family: var(--serif); font-weight: 300; font-size: clamp(4rem, 13vw, 11.5rem); line-height: .9; letter-spacing: -.045em; margin: .5rem 0 1.5rem; }
-    .name span { display: inline-block; animation: rise 1.1s var(--ease) both; }
+    .name .l, .name .in { display: inline-block; }
+    .name .in { animation: rise 1.1s var(--ease) both; }
     @keyframes rise { from { opacity: 0; transform: translateY(60%) rotate(6deg); filter: blur(8px); } }
     @keyframes fade { from { opacity: 0; transform: translateY(14px); } }
     .roles { display: flex; gap: .6rem; font-size: clamp(1.2rem, 2.4vw, 1.9rem); font-family: var(--serif); margin: 0; animation: fade 1s .9s both; }
@@ -71,9 +73,10 @@ import { PORTFOLIO } from '../data/portfolio.data';
       text-decoration: none; color: var(--bg); background: var(--ink); padding: .9rem 1.6rem; border-radius: 99px; font-weight: 500;
       transition: background .4s, transform .4s var(--ease);
     }
-    .cta:hover { background: var(--accent); transform: translateY(-2px); }
-    .portrait { margin: 0; position: relative; animation: fade 1.4s .5s both; }
-    .portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 18px 18px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7); }
+    .cta:hover { background: var(--accent); color: var(--on-accent); transform: translateY(-2px); }
+    .portrait { margin: 0; position: relative; }
+    .portrait img { animation: fade 1.4s .5s both; }
+    .portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 18px 18px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.45); }
     .portrait::before {
       content: ''; position: absolute; inset: -14px; border: 1px solid var(--line);
       border-radius: 999px 999px 26px 26px; pointer-events: none;
@@ -99,13 +102,14 @@ import { PORTFOLIO } from '../data/portfolio.data';
   `,
 })
 export class Hero {
-  protected readonly p = PORTFOLIO.profile;
-  protected readonly letters = [...PORTFOLIO.profile.name];
-  protected readonly words = [...PORTFOLIO.values, ...PORTFOLIO.profile.roles];
+  private readonly store = inject(PortfolioStore);
+  protected readonly data = this.store.data;
+  protected readonly letters = computed(() => [...this.data().profile.name]);
+  protected readonly words = computed(() => [...this.data().values, ...this.data().profile.roles]);
   protected readonly roleIndex = signal(0);
 
   constructor() {
-    const id = setInterval(() => this.roleIndex.update((i) => (i + 1) % this.p.roles.length), 2600);
+    const id = setInterval(() => this.roleIndex.update((i) => (i + 1) % Math.max(1, this.data().profile.roles.length)), 2600);
     inject(DestroyRef).onDestroy(() => clearInterval(id));
   }
 }

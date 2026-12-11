@@ -1,28 +1,60 @@
-# Iverbond — Portfolio pro & perso
+# Iverbond — Portfolio pro & perso (tout-en-un)
 
-Portfolio Angular 22 (standalone, zoneless, signals) qui mêle vie professionnelle et vie personnelle.
+Site public + back office d'administration dans **un seul dossier** :
 
-## Le concept : « La lentille »
-Un sélecteur **Tout / Pro / Perso** dans la barre de navigation agit comme un objectif photo :
-il recolore tout le site (or pour le pro, corail pour le perso), filtre l'album Memories
-et estompe les chapitres, projets et passions qui ne correspondent pas à la facette choisie.
+| Partie | Techno | Dossier |
+|---|---|---|
+| Site public + back office | Angular 22 (standalone, signals, zoneless) | `src/` |
+| API | Node.js + Express 5 | `server/` |
+| Base de données | MySQL / MariaDB | `server/db/schema.sql` |
+| Animations | GSAP + ScrollTrigger (scrub), Lenis (défilement fluide) | `src/app/shared/scroll-fx.ts` |
 
-## Sections
-1. **Hero** : nom animé lettre par lettre, rôles qui défilent, portrait en arche.
-2. **Pourquoi ce portfolio** : un court manifeste.
-3. **Histoire** : frise chronologique qui mélange chapitres pro et perso.
-4. **Projets** : Vendornix Events, OpenLens Media (halo qui suit le curseur).
-5. **Memories** : album photo en mosaïque, filtres, visionneuse plein écran (flèches clavier, Échap).
-6. **Hors écran** : passions, « En ce moment », valeurs.
-7. **Contact**.
+## Identité visuelle
+- Trio de bleus défini en haut de `src/styles.scss` : marine `#203A5F`, azur `#1E7FCB`, bleu-vert `#14A89B`.
+- **Mode clair / sombre** : suit l'appareil, bouton dans la barre du haut, choix mémorisé.
+- **« La lentille »** Tout / Pro / Perso : filtre l'album, estompe ce qui ne correspond pas, change l'accent (azur = pro, bleu-vert = perso).
+- Animations « scrub » (elles suivent la molette) : nom qui se disperse, manifeste qui s'allume mot à mot, frise qui se dessine, projets épinglés en défilement horizontal, profondeur sur l'album. Coupées automatiquement si le visiteur a activé « réduire les animations ».
 
-## Personnaliser
-Tout le contenu est dans **`src/app/data/portfolio.data.ts`**. Les lignes marquées `✎` sont des exemples à remplacer.
-Les photos vont dans `public/memories/` (jpg/webp, ~1600 px de large), puis on change le champ `src`.
+## Back office (`/admin`)
+Connexion sécurisée (cookie httpOnly, 5 essais puis blocage 15 min), puis :
+tableau de bord, **Memories** (upload par glisser-déposer, facette, légende, ordre par glisser-déposer, masquer),
+**Histoire** (chapitres), **Projets**, **Profil & passions** (accroche, manifeste, valeurs, « en ce moment », réseaux),
+**Messages** du formulaire de contact, **Mon compte** (mot de passe).
 
-## Lancer
+---
+
+## Développement local
+Prérequis : Node 20+, MySQL ou MariaDB.
+
 ```bash
 npm install
-npm start        # http://localhost:4200
-npm run build    # sortie dans dist/iverbond-portfolio/browser
+cp .env.example .env          # puis remplis DB_*, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run db:setup              # crée les tables, ton compte admin et le contenu de départ
+npm run server:dev            # API sur http://localhost:3000
+npm start                     # site sur http://localhost:4200 (les appels /api sont redirigés vers le serveur)
 ```
+
+## Déploiement sur cPanel
+
+1. **Base de données** — cPanel › *MySQL Databases* : crée une base, un utilisateur, et donne-lui *ALL PRIVILEGES* sur la base.
+2. **Compiler le site sur ton ordinateur** : `npm install && npm run build` (crée `dist/`).
+3. **Envoyer les fichiers** dans un dossier hors de `public_html`, par ex. `~/portfolio` (Gestionnaire de fichiers ou Git) :
+   tout le projet **sauf** `node_modules/`, `.env` et `.angular/`. N'oublie pas `dist/`.
+4. **Setup Node.js App** › *Create Application* :
+   - Node.js version : 20 ou plus
+   - Application mode : Production
+   - Application root : `portfolio`
+   - Application URL : ton domaine
+   - Application startup file : **`app.cjs`**
+   - *Environment variables* : celles de `.env.example` (avec tes vraies valeurs).
+5. Clique **Run NPM Install**, puis ouvre le terminal cPanel (commande affichée en haut de la page de l'app pour entrer dans l'environnement) et lance :
+   `npm run db:setup`
+6. **Restart**. Le site est en ligne, le back office sur `https://ton-domaine/admin`.
+7. Sécurité : après le premier `db:setup`, retire `ADMIN_PASSWORD` des variables d'environnement, et change ton mot de passe dans *Mon compte*.
+
+Mise à jour du site : `npm run build` en local, renvoie `dist/` (et `server/` si modifié), puis **Restart** dans Setup Node.js App.
+Les photos envoyées depuis le back office sont dans `uploads/` : pense à l'inclure dans tes sauvegardes cPanel.
+
+## Modifier le contenu
+Tout se fait depuis `/admin`. Le fichier `src/app/data/portfolio.data.ts` ne sert que de contenu de secours
+(affiché si l'API est injoignable) et de base pour `server/db/seed.json`.

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { PORTFOLIO } from '../data/portfolio.data';
+import { PortfolioStore } from '../shared/portfolio.store';
 import { LensService } from '../shared/lens.service';
 import { RevealDirective } from '../shared/reveal.directive';
 
@@ -12,8 +12,9 @@ import { RevealDirective } from '../shared/reveal.directive';
         <span class="eyebrow" reveal>Projets</span>
         <h2 class="display" reveal>Ce que je <em>construis.</em></h2>
 
+        <div class="pin">
         <div class="list">
-          @for (pr of projects; track pr.name; let i = $index) {
+          @for (pr of data().projects; track pr.name; let i = $index) {
             <article class="project" [style.--c]="pr.accent" (pointermove)="spot($event)" [reveal]="i * 120">
               <span class="num">0{{ i + 1 }}</span>
               <div class="body">
@@ -31,12 +32,20 @@ import { RevealDirective } from '../shared/reveal.directive';
             </article>
           }
         </div>
+        </div>
       </div>
     </section>
   `,
   styles: `
     .dimmed-section .list { opacity: .2; filter: grayscale(1); }
-    .list { margin-top: 4rem; display: grid; gap: 1.5rem; transition: opacity .6s, filter .6s; }
+    .pin { margin-top: 4rem; }
+    .list { display: grid; gap: 1.5rem; transition: opacity .6s, filter .6s; }
+    @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+      #projets { min-height: 100vh; padding-block: 6rem 3rem; box-sizing: border-box; display: flex; align-items: center; }
+      .pin { overflow: hidden; padding: 1rem var(--pad); margin-inline: calc(50% - 50vw); margin-top: 3rem; }
+      .list { display: flex; width: max-content; gap: 2rem; }
+      .project { width: min(78vw, 980px); min-height: 52vh; align-content: center; }
+    }
     .project {
       --mx: 50%; --my: 50%;
       position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: clamp(1.5rem, 4vw, 4rem); align-items: start;
@@ -51,12 +60,12 @@ import { RevealDirective } from '../shared/reveal.directive';
     .pitch { margin: 0; max-width: 40rem; font-size: 1.15rem; }
     .role { color: var(--c); font-size: .9rem; margin: 1.2rem 0 0; }
     .stack { list-style: none; padding: 0; margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-    .stack li { font-size: .78rem; padding: .35rem .85rem; border-radius: 99px; background: rgba(243,236,224,.06); color: var(--muted); }
+    .stack li { font-size: .78rem; padding: .35rem .85rem; border-radius: 99px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--muted); }
     .visit {
       width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line);
       text-decoration: none; font-size: 1.4rem; transition: background .4s, color .4s, transform .5s var(--ease);
     }
-    .project:hover .visit { background: var(--c); color: var(--bg); transform: rotate(45deg); }
+    .project:hover .visit { background: var(--c); color: #fff; transform: rotate(45deg); }
     @media (max-width: 700px) {
       .project { grid-template-columns: 1fr; }
       .visit { position: absolute; top: 1.5rem; right: 1.5rem; width: 48px; height: 48px; }
@@ -65,7 +74,7 @@ import { RevealDirective } from '../shared/reveal.directive';
 })
 export class Projects {
   protected readonly lens = inject(LensService);
-  protected readonly projects = PORTFOLIO.projects;
+  protected readonly data = inject(PortfolioStore).data;
 
   /** Halo lumineux qui suit le curseur sur la carte. */
   protected spot(e: PointerEvent): void {

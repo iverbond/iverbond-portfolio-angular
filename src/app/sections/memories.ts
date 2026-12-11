@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { PORTFOLIO } from '../data/portfolio.data';
+import { PortfolioStore } from '../shared/portfolio.store';
 import { Lens, Memory } from '../data/portfolio.model';
 import { LensService } from '../shared/lens.service';
 import { RevealDirective } from '../shared/reveal.directive';
@@ -43,7 +43,7 @@ import { RevealDirective } from '../shared/reveal.directive';
     </section>
 
     @if (current(); as m) {
-      <div class="lightbox" role="dialog" aria-modal="true" [attr.aria-label]="m.title" (click)="close()">
+      <div class="lightbox" data-lenis-prevent role="dialog" aria-modal="true" [attr.aria-label]="m.title" (click)="close()">
         <button class="lb-close" (click)="close()" aria-label="Fermer">✕</button>
         <button class="lb-nav prev" (click)="step(-1, $event)" aria-label="Précédente">←</button>
         <figure (click)="$event.stopPropagation()">
@@ -69,7 +69,7 @@ import { RevealDirective } from '../shared/reveal.directive';
       color: var(--muted); font-size: .85rem; transition: all .3s;
     }
     .filters button:hover { color: var(--ink); border-color: var(--faint); }
-    .filters button.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .filters button.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     sup { font-size: .65em; opacity: .7; }
 
     .grid {
@@ -84,20 +84,23 @@ import { RevealDirective } from '../shared/reveal.directive';
       position: relative; width: 100%; height: 100%; padding: 0; border: 0; cursor: zoom-in; border-radius: 16px; overflow: hidden;
       background: var(--bg-soft); transform: rotate(var(--r)); transition: transform .6s var(--ease), box-shadow .6s;
     }
-    .photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease), filter .6s; filter: saturate(.85); }
+    .photo img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease), filter .6s; filter: saturate(.9);
+      translate: 0 var(--py, 0%); scale: var(--s, 1.18); }
     .photo:hover { transform: rotate(0) scale(1.02); box-shadow: 0 30px 60px -20px rgba(0,0,0,.8); z-index: 2; }
-    .photo:hover img { transform: scale(1.08); filter: saturate(1.05); }
+    .photo:hover img { --s: 1.26; filter: saturate(1.05); }
     .overlay {
       position: absolute; inset: auto 0 0 0; padding: 1.2rem; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; text-align: left;
       background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transform: translateY(10px); transition: all .5s var(--ease);
     }
     .photo:hover .overlay, .photo:focus-visible .overlay { opacity: 1; transform: none; }
+    .overlay { color: #fff; }
+    .overlay small { color: rgba(255,255,255,.75) !important; }
     .overlay strong { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; }
     .overlay small { color: var(--muted); font-size: .75rem; }
 
     .lightbox {
       position: fixed; inset: 0; z-index: 200; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem;
-      padding: 2rem; background: rgba(8,7,6,.94); backdrop-filter: blur(10px); animation: fadein .4s both;
+      padding: 2rem; background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(10px); animation: fadein .4s both;
     }
     @keyframes fadein { from { opacity: 0; } }
     figure { margin: 0 auto; display: grid; grid-template-columns: minmax(0, auto) 320px; gap: 2.5rem; align-items: end; max-height: 100%; }
@@ -110,7 +113,7 @@ import { RevealDirective } from '../shared/reveal.directive';
       background: none; border: 1px solid var(--line); border-radius: 50%; width: 56px; height: 56px; cursor: pointer; font-size: 1.2rem;
       transition: background .3s, color .3s;
     }
-    .lb-nav:hover, .lb-close:hover { background: var(--ink); color: var(--bg); }
+    .lb-nav:hover, .lb-close:hover { background: var(--accent); color: var(--on-accent); }
     .lb-close { position: absolute; top: 1.5rem; right: 1.5rem; width: 48px; height: 48px; }
 
     @media (max-width: 900px) {
@@ -126,7 +129,8 @@ import { RevealDirective } from '../shared/reveal.directive';
 })
 export class Memories {
   protected readonly lens = inject(LensService);
-  private readonly all = PORTFOLIO.memories;
+  private readonly store = inject(PortfolioStore);
+  private readonly all = computed(() => this.store.data().memories);
 
   protected readonly filters: { value: Lens; label: string }[] = [
     { value: 'all', label: 'Tout' },
@@ -134,7 +138,7 @@ export class Memories {
     { value: 'perso', label: 'Perso' },
   ];
 
-  protected readonly visible = computed<Memory[]>(() => this.all.filter((m) => this.lens.shows(m.facet)));
+  protected readonly visible = computed<Memory[]>(() => this.all().filter((m) => this.lens.shows(m.facet)));
   protected readonly active = signal<number | null>(null);
   protected readonly current = computed(() => {
     const i = this.active();
@@ -149,7 +153,7 @@ export class Memories {
   }
 
   protected count(l: Lens): number {
-    return l === 'all' ? this.all.length : this.all.filter((m) => m.facet === l).length;
+    return l === 'all' ? this.all().length : this.all().filter((m) => m.facet === l).length;
   }
 
   /** Légère inclinaison « polaroid » différente pour chaque photo. */
