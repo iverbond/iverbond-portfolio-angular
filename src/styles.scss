@@ -1,0 +1,95 @@
+/* Permet d'animer le changement de teinte de la lentille */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #e6b980; }
+
+/* ───────────── Design tokens ───────────── */
+:root {
+  --bg: #0c0b0a;
+  --bg-soft: #14120f;
+  --ink: #f3ece0;
+  --muted: rgba(243, 236, 224, 0.62);
+  --faint: rgba(243, 236, 224, 0.34);
+  --line: rgba(243, 236, 224, 0.12);
+  --pro: #d9a35b;
+  --perso: #e07a5f;
+  --accent: #e6b980;
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --maxw: 1320px;
+  color-scheme: dark;
+  transition: --accent 0.6s;
+}
+html[data-lens='pro'] { --accent: var(--pro); }
+html[data-lens='perso'] { --accent: var(--perso); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+/* Grain argentique discret sur tout le site */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+}
+::selection { background: var(--accent); color: var(--bg); }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+/* ───────────── Typo & layout helpers ───────────── */
+.container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--pad); }
+.section { padding: clamp(5rem, 12vw, 10rem) 0; position: relative; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+  &::before { content: ''; width: 2.5rem; height: 1px; background: var(--accent); transition: background 0.6s; }
+}
+.display {
+  font-family: var(--serif); font-weight: 300; line-height: 1.02; letter-spacing: -0.02em;
+  font-size: clamp(2.6rem, 7vw, 6rem); margin: 1.25rem 0 0;
+  em { font-style: italic; color: var(--accent); transition: color 0.6s; }
+}
+.tag {
+  display: inline-block; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 0.3rem 0.7rem; border-radius: 99px; border: 1px solid currentColor;
+  &.pro { color: var(--pro); }
+  &.perso { color: var(--perso); }
+}
+/* Éléments écartés par la lentille : estompés, pas supprimés */
+.dimmed, .reveal.is-in.dimmed { opacity: 0.16; filter: grayscale(1); }
+
+/* ───────────── Révélation au scroll ───────────── */
+.reveal {
+  opacity: 0; transform: translateY(36px);
+  transition: opacity 1.1s var(--ease), transform 1.1s var(--ease);
+  &.is-in { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
