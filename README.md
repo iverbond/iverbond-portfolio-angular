@@ -28,7 +28,7 @@ Prérequis : Node 20+, pnpm (`corepack enable`), MySQL ou MariaDB.
 
 ```bash
 pnpm install
-cp .env.sample .env          # puis remplis DB_*, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+cp .env.example .env          # puis remplis DB_*, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
 pnpm db:setup                 # crée les tables, ton compte admin et le contenu de départ
 pnpm server:dev               # API sur http://localhost:3000
 pnpm start                    # site sur http://localhost:4200 (les appels /api sont redirigés vers le serveur)
@@ -46,7 +46,7 @@ pnpm start                    # site sur http://localhost:4200 (les appels /api 
    - Application root : `portfolio`
    - Application URL : ton domaine
    - Application startup file : **`app.cjs`**
-   - *Environment variables* : celles de `.env.sample` (avec tes vraies valeurs).
+   - *Environment variables* : celles de `.env.example` (avec tes vraies valeurs).
 5. Clique **Run NPM Install**, puis ouvre le terminal cPanel (commande affichée en haut de la page de l'app pour entrer dans l'environnement) et lance :
    `npm run db:setup`
 6. **Restart**. Le site est en ligne, le back office sur `https://ton-domaine/admin`.
