@@ -3,7 +3,7 @@ name: Déployer sur cPanel (FTP)
 # Se lance à chaque push sur la branche principale, ou à la main (onglet Actions › Run workflow).
 on:
   push:
-    branches: [main, claude/project-thread-j2ex7x]
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
