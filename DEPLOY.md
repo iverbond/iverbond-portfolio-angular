@@ -71,7 +71,8 @@ Clique **Create**.
 3. Inclus `iverbond-portfolio/uploads/` (tes photos) dans tes sauvegardes cPanel.
 
 ## Déploiement automatique (GitHub Actions + FTP)
-Une fois l'installation ci-dessus faite une première fois, chaque push sur GitHub met le site à jour tout seul
+Une fois l'installation ci-dessus faite une première fois, chaque push sur la branche **`cpanel-deploy`** met le site à jour tout seul
+(`master` reste la branche de travail : pour publier, fusionne `master` dans `cpanel-deploy`)
 (compilation, envoi par FTP des seuls fichiers modifiés, redémarrage). Tes photos `uploads/` ne sont jamais touchées.
 
 Sur GitHub › dépôt › **Settings › Secrets and variables › Actions › New repository secret** :

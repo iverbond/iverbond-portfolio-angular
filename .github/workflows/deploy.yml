@@ -1,9 +1,9 @@
 name: Déployer sur cPanel (FTP)
 
-# Se lance à chaque push sur la branche principale, ou à la main (onglet Actions › Run workflow).
+# Se lance à chaque push sur la branche cpanel-deploy (master = travail en cours), ou à la main (Actions › Run workflow).
 on:
   push:
-    branches: [master]
+    branches: [cpanel-deploy]
   workflow_dispatch:
 
 concurrency:
