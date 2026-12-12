@@ -1,6 +1,6 @@
 # Mise en production — iverbond.vendornix.com (cPanel)
 
-Ce zip contient déjà le site compilé (`dist/`) et le serveur (`server/`, `app.cjs`).
+Ce zip contient déjà le site compilé (`dist/`) et le serveur (`server/`, `app.cjs`, et `main.js` qui le lance).
 Son `package.json` ne liste que les dépendances du serveur : l'installation est légère.
 
 ## 1. Sous-domaine + HTTPS
@@ -30,7 +30,7 @@ cPanel › **Setup Node.js App** › *Create Application* :
 | Application mode | Production |
 | Application root | `iverbond-portfolio` |
 | Application URL | `iverbond.vendornix.com` |
-| Application startup file | `app.cjs` |
+| Application startup file | `main.js` (ou `app.cjs`, les deux marchent) |
 
 *Environment variables* (bouton **Add Variable**) :
 
@@ -69,6 +69,23 @@ Clique **Create**.
 1. Supprime la variable `ADMIN_PASSWORD` dans Setup Node.js App, puis **Restart**.
 2. Change ton mot de passe dans **Mon compte**.
 3. Inclus `iverbond-portfolio/uploads/` (tes photos) dans tes sauvegardes cPanel.
+
+## Déploiement automatique (GitHub Actions + FTP)
+Une fois l'installation ci-dessus faite une première fois, chaque push sur GitHub met le site à jour tout seul
+(compilation, envoi par FTP des seuls fichiers modifiés, redémarrage). Tes photos `uploads/` ne sont jamais touchées.
+
+Sur GitHub › dépôt › **Settings › Secrets and variables › Actions › New repository secret** :
+
+| Secret | Valeur |
+|---|---|
+| `FTP_SERVER` | l'hôte FTP (cPanel › FTP Accounts › *Configure FTP Client*, souvent `ftp.vendornix.com`) |
+| `FTP_USERNAME` | ton utilisateur FTP (compte principal : `cp2393306p04`) |
+| `FTP_PASSWORD` | son mot de passe |
+| `FTP_SERVER_DIR` | *optionnel* — par défaut `iverbond/portfolio/` (chemin depuis la racine du compte FTP, avec `/` final) |
+| `FTP_PROTOCOL` | *optionnel* — `ftps` par défaut ; mets `ftp` si ton hébergeur ne gère pas le FTP chiffré |
+
+Lancer à la main : onglet **Actions › Déployer sur cPanel (FTP) › Run workflow**.
+Le FTP ne peut pas lancer de commandes : si une **dépendance du serveur** change (rare), clique **Run NPM Install** dans Setup Node.js App.
 
 ## Mettre à jour plus tard
 Sur ton ordinateur : `npm run package`, envoie le nouveau zip, extrais-le **par-dessus** l'ancien dossier

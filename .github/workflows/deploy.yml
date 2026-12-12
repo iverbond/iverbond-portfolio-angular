@@ -1,0 +1,59 @@
+name: Déployer sur cPanel (FTP)
+
+# Se lance à chaque push sur la branche principale, ou à la main (onglet Actions › Run workflow).
+on:
+  push:
+    branches: [main, claude/project-thread-j2ex7x]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer et compiler
+        run: |
+          npm ci
+          npm run package
+
+      - name: Préparer le redémarrage
+        # Passenger (cPanel) redémarre l'application quand tmp/restart.txt change.
+        run: |
+          mkdir -p deploy/iverbond-portfolio/tmp
+          echo "Déploiement ${{ github.sha }} — $(date -u)" > deploy/iverbond-portfolio/tmp/restart.txt
+
+      - name: Envoyer par FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          local-dir: ./deploy/iverbond-portfolio/
+          # Chemin vu depuis la racine du compte FTP (compte principal cPanel = /home/cp2393306p04)
+          server-dir: ${{ secrets.FTP_SERVER_DIR || 'iverbond/portfolio/' }}
+          # Seuls les fichiers modifiés sont envoyés. Tes photos (uploads/), .env et node_modules ne sont jamais touchés.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            uploads/**
+            node_modules/**
+            .env
+
+      - name: Vérifier que le site répond
+        run: |
+          sleep 15
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://iverbond.vendornix.com/api/portfolio || true)
+          echo "Réponse de l'API : $code"
+          test "$code" = "200" || echo "::warning::L'API ne répond pas encore en 200 (code $code). Vérifie stderr.log sur le serveur, ou clique Restart dans Setup Node.js App."

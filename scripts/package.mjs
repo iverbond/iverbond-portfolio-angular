@@ -19,7 +19,7 @@ run('npx ng build --configuration production');
 console.log('› Préparation du dossier…');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
-for (const item of ['app.cjs', 'server', 'dist', '.env.example', 'DEPLOY.md']) {
+for (const item of ['app.cjs', 'main.js', 'server', 'dist', '.env.example', 'DEPLOY.md']) {
   fs.cpSync(path.join(root, item), path.join(stage, item), { recursive: true });
 }
 fs.mkdirSync(path.join(stage, 'uploads'), { recursive: true });
