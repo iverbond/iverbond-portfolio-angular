@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function required(name) {
   const v = process.env[name];
-  if (!v) throw new Error(`Variable d'environnement manquante : ${name} (voir .env.example)`);
+  if (!v) throw new Error(`Variable d'environnement manquante : ${name} (voir .env.sample)`);
   return v;
 }
 
