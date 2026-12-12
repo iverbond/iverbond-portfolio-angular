@@ -6,7 +6,9 @@ import multer from 'multer';
 import { pool } from '../db/pool.js';
 import { config } from '../config.js';
 import { requireAuth } from '../auth.js';
-import { HttpError, pick, COLOR_RE, URL_RE } from '../validate.js';
+import { HttpError, pick, COLOR_RE, URL_RE, EMAIL_RE } from '../validate.js';
+import { listBackups, runBackup, backupPath } from '../backup.js';
+import { mailEnabled, mailTest, verifySmtp } from '../mail.js';
 
 export const adminRouter = Router();
 adminRouter.use(requireAuth);
@@ -180,7 +182,7 @@ for (const [table, spec] of Object.entries(COLLECTIONS)) {
     const [r] = await pool.query(`DELETE FROM ${table} WHERE id = ?`, [id]);
     if (!r.affectedRows) throw new HttpError(404, 'Introuvable');
     // On ne supprime que les fichiers envoyés via le back office
-    if (src?.startsWith('uploads/')) await fs.unlink(path.join(config.root, src)).catch(() => {});
+    if (src?.startsWith('uploads/')) await fs.unlink(path.join(config.uploadsDir, path.basename(src))).catch(() => {});
     res.json({ ok: true });
   });
 }
@@ -199,5 +201,45 @@ adminRouter.patch('/messages/:id', async (req, res) => {
 
 adminRouter.delete('/messages/:id', async (req, res) => {
   await pool.query('DELETE FROM messages WHERE id = ?', [Number(req.params.id)]);
+  res.json({ ok: true });
+});
+
+// ───────── Sauvegardes de la base ─────────
+adminRouter.get('/backups', (_req, res) => {
+  res.json({ enabled: config.backup.enabled, cron: config.backup.cron, retention: config.backup.retention, items: listBackups() });
+});
+
+adminRouter.post('/backups', async (_req, res) => {
+  try {
+    res.status(201).json(await runBackup());
+  } catch (e) {
+    throw new HttpError(500, `Sauvegarde impossible : ${e.message}`);
+  }
+});
+
+adminRouter.get('/backups/:name', (req, res) => {
+  const file = backupPath(req.params.name);
+  if (!file) throw new HttpError(404, 'Sauvegarde introuvable');
+  res.download(file);
+});
+
+// ───────── Emails (SMTP) ─────────
+adminRouter.get('/mail', (_req, res) => {
+  res.json({
+    enabled: mailEnabled,
+    host: config.smtp.host || null,
+    from: config.smtp.from,
+    notifyEmail: config.notifyEmail || null,
+  });
+});
+
+adminRouter.post('/mail/test', async (req, res) => {
+  const { to } = pick(req.body, { to: { type: 'string', required: true, max: 190, pattern: EMAIL_RE } });
+  try {
+    await verifySmtp();
+  } catch (e) {
+    throw new HttpError(400, `Connexion SMTP impossible : ${e.message}`);
+  }
+  if (!(await mailTest(to))) throw new HttpError(502, 'Le serveur SMTP a refusé l’email (voir stderr.log)');
   res.json({ ok: true });
 });

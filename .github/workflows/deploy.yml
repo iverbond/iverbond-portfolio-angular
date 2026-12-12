@@ -51,6 +51,8 @@ jobs:
             **/.git*
             **/.git*/**
             uploads/**
+            backups/**
+            logs/**
             node_modules/**
             .env
 

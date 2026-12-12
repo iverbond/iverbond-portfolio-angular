@@ -1,4 +1,4 @@
--- Schéma MySQL / MariaDB du portfolio (utf8mb4 pour les accents et emojis)
+-- 001 : schéma initial du portfolio (utf8mb4 pour les accents et emojis)
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(190) NOT NULL UNIQUE,

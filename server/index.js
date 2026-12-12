@@ -4,13 +4,20 @@ import cookieParser from 'cookie-parser';
 import fs from 'node:fs';
 import path from 'node:path';
 import multer from 'multer';
-import { config } from './config.js';
+import { config, assertConfig } from './config.js';
+import { log } from './log.js';
+import { migrate } from './db/migrate.js';
+import { scheduleBackups } from './backup.js';
+import { HttpError } from './validate.js';
 import { publicRouter } from './routes/public.js';
 import { authRouter } from './routes/auth.js';
 import { adminRouter } from './routes/admin.js';
 
+assertConfig();
+
 const app = express();
-app.set('trust proxy', 1); // derrière le proxy Apache/Passenger de cPanel
+// Derrière le proxy Apache/Passenger de cPanel : nécessaire pour l'IP réelle (limites de requêtes)
+if (config.trustProxy) app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -54,8 +61,22 @@ app.use((err, _req, res, _next) => {
     return res.status(400).json({ error: msg });
   }
   const status = err.status ?? 500;
-  if (status >= 500) console.error(err);
-  res.status(status).json({ error: status >= 500 ? 'Erreur serveur' : err.message });
+  if (status >= 500) log.error(err);
+  // Les erreurs prévues (HttpError) gardent leur message ; les autres restent génériques.
+  res.status(status).json({ error: err instanceof HttpError || status < 500 ? err.message : 'Erreur serveur' });
 });
 
-app.listen(config.port, () => console.log(`Portfolio en ligne sur http://localhost:${config.port}`));
+async function start() {
+  if (config.runMigrationsOnStart) {
+    try {
+      await migrate();
+    } catch (e) {
+      // On démarre quand même : le site affiche son contenu de secours et l'erreur reste visible dans stderr.log
+      log.error('Base de données inaccessible ou non initialisée :', e.message);
+    }
+  }
+  scheduleBackups();
+  app.listen(config.port, () => log.info(`${config.appName} en ligne sur le port ${config.port} (${config.isProd ? 'production' : 'développement'})`));
+}
+
+start();

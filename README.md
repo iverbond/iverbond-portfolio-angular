@@ -28,32 +28,20 @@ Prérequis : Node 20+, pnpm (`corepack enable`), MySQL ou MariaDB.
 
 ```bash
 pnpm install
-cp .env.example .env          # puis remplis DB_*, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-pnpm db:setup                 # crée les tables, ton compte admin et le contenu de départ
-pnpm server:dev               # API sur http://localhost:3000
-pnpm start                    # site sur http://localhost:4200 (les appels /api sont redirigés vers le serveur)
+cp .env.example .env          # valeurs de dev prêtes : ajuste DB_USER / DB_PASSWORD
+pnpm server:dev               # API sur http://localhost:3400 (migrations + compte admin au démarrage)
+pnpm start                    # site sur http://localhost:4400 (les appels /api sont redirigés vers l'API)
 ```
 
+## Base de données, emails, sauvegardes
+- Migrations versionnées dans `server/db/migrations/`, appliquées au démarrage.
+- SMTP (nodemailer) : notification des messages de contact, « mot de passe oublié », alertes. Sans `SMTP_HOST`, les emails s'affichent dans la console.
+- Sauvegardes `mysqldump` planifiées (`BACKUP_CRON`) + `pnpm db:backup`, téléchargeables depuis le back office.
+
 ## Déploiement sur cPanel
-
-1. **Base de données** — cPanel › *MySQL Databases* : crée une base, un utilisateur, et donne-lui *ALL PRIVILEGES* sur la base.
-2. **Préparer le zip sur ton ordinateur** : `pnpm install && pnpm package` (crée `deploy/iverbond-portfolio.zip`, à extraire sur le serveur).
-3. **Envoyer les fichiers** dans un dossier hors de `public_html`, par ex. `~/portfolio` (Gestionnaire de fichiers ou Git) :
-   tout le projet **sauf** `node_modules/`, `.env` et `.angular/`. N'oublie pas `dist/`.
-4. **Setup Node.js App** › *Create Application* :
-   - Node.js version : 20 ou plus
-   - Application mode : Production
-   - Application root : `portfolio`
-   - Application URL : ton domaine
-   - Application startup file : **`app.cjs`**
-   - *Environment variables* : celles de `.env.example` (avec tes vraies valeurs).
-5. Clique **Run NPM Install**, puis ouvre le terminal cPanel (commande affichée en haut de la page de l'app pour entrer dans l'environnement) et lance :
-   `npm run db:setup`
-6. **Restart**. Le site est en ligne, le back office sur `https://ton-domaine/admin`.
-7. Sécurité : après le premier `db:setup`, retire `ADMIN_PASSWORD` des variables d'environnement, et change ton mot de passe dans *Mon compte*.
-
-Mise à jour du site : automatique via GitHub Actions (push sur `cpanel-deploy`), voir DEPLOY.md.
-Les photos envoyées depuis le back office sont dans `uploads/` : pense à l'inclure dans tes sauvegardes cPanel.
+Voir **DEPLOY.md** (pas-à-pas complet). En bref : sous-domaine + AutoSSL, base MySQL, *Setup Node.js App*
+(startup file `main.js`, variables de `.env.example`), **Run NPM Install**, **Restart**. Ensuite, chaque push sur
+la branche `cpanel-deploy` déploie automatiquement par FTP (GitHub Actions).
 
 ## Modifier le contenu
 Tout se fait depuis `/admin`. Le fichier `src/app/data/portfolio.data.ts` ne sert que de contenu de secours

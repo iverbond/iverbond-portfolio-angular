@@ -1,11 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService, apiError } from './auth';
 
 @Component({
   selector: 'admin-login',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="wrap">
       <section class="art">
@@ -18,8 +18,10 @@ import { AuthService, apiError } from './auth';
           <h1>Connexion</h1>
           <label class="a-field">Email<input name="email" type="email" [(ngModel)]="email" required autocomplete="username" /></label>
           <label class="a-field">Mot de passe<input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" /></label>
+          @if (resetOk()) { <p class="ok" role="status">Mot de passe modifié : tu peux te connecter.</p> }
           @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
           <button class="a-btn light" type="submit" [disabled]="busy()">{{ busy() ? 'Connexion…' : 'Se connecter' }}</button>
+          <a routerLink="/admin/forgot" class="forgot">Mot de passe oublié ?</a>
           <p class="a-hint">Accès réservé. Après 5 essais ratés, la connexion est bloquée 15 minutes.</p>
         </form>
       </section>
@@ -38,10 +40,14 @@ import { AuthService, apiError } from './auth';
     form { width: 100%; max-width: 380px; }
     .kicker { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
     h1 { margin: 0 0 8px; font-family: var(--serif); font-weight: 300; font-size: 40px; }
-    .err { margin: 0; color: var(--perso-ink); font-size: 14px; }
+    .err { margin: 0; color: #e5484d; font-size: 14px; }
+    .ok { margin: 0; color: var(--perso-ink); font-size: 14px; }
+    .forgot { font-size: 13px; color: var(--pro-ink); text-decoration: none; align-self: flex-start; }
   `,
 })
 export default class Login {
+  readonly reset = input<string>();
+  protected readonly resetOk = computed(() => !!this.reset());
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected email = '';

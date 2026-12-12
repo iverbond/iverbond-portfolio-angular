@@ -11,7 +11,7 @@ const out = path.join(root, 'deploy');
 const stage = path.join(out, 'iverbond-portfolio');
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
-const SERVER_DEPS = ['express', 'mysql2', 'bcryptjs', 'jsonwebtoken', 'cookie-parser', 'multer', 'helmet', 'express-rate-limit', 'dotenv'];
+const SERVER_DEPS = ['express', 'mysql2', 'bcryptjs', 'jsonwebtoken', 'cookie-parser', 'multer', 'helmet', 'express-rate-limit', 'dotenv', 'nodemailer', 'node-cron'];
 
 console.log('› Compilation du site…');
 run('node node_modules/@angular/cli/bin/ng.js build --configuration production');
@@ -35,7 +35,7 @@ fs.writeFileSync(
       name: 'iverbond-portfolio',
       private: true,
       engines: { node: '>=20' },
-      scripts: { start: 'node app.cjs', 'db:setup': 'node server/db/setup.js' },
+      scripts: { start: 'node app.cjs', 'db:migrate': 'node server/db/setup.js', 'db:setup': 'node server/db/setup.js', 'db:backup': 'node server/db/backup-cli.js' },
       dependencies: deps,
     },
     null,

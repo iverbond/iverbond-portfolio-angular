@@ -31,45 +31,58 @@ cPanel › **Setup Node.js App** › *Create Application* :
 | Application mode | Production |
 | Application root | `iverbond-portfolio` |
 | Application URL | `iverbond.vendornix.com` |
-| Application startup file | `main.js` (ou `app.cjs`, les deux marchent) |
+| Application startup file | `main.js` |
 
-*Environment variables* (bouton **Add Variable**) :
+*Environment variables* (bouton **Add Variable**) — la liste complète et commentée est dans `.env.example` :
 
 | Nom | Valeur |
 |---|---|
 | `NODE_ENV` | `production` |
-| `DB_HOST` | `localhost` |
-| `DB_NAME` | `<compte>_portfolio` |
-| `DB_USER` | `<compte>_portfolio` |
+| `TRUST_PROXY` | `true` |
+| `FRONTEND_URL` | `https://iverbond.vendornix.com` |
+| `DB_NAME` | `cp2393306p04_portfolio` |
+| `DB_USER` | `cp2393306p04_portfolio` |
 | `DB_PASSWORD` | le mot de passe de l'étape 2 |
-| `JWT_SECRET` | une longue chaîne aléatoire (voir ci-dessous) |
-| `ADMIN_EMAIL` | ton email de connexion au back office |
-| `ADMIN_PASSWORD` | ton mot de passe (10 caractères minimum) |
+| `JWT_SECRET` | 32 caractères minimum (voir ci-dessous) |
+| `OWNER_EMAIL` | ton email de connexion au back office |
+| `OWNER_PASSWORD` | ton mot de passe (10 caractères minimum) |
+| `SMTP_HOST` | `mail.vendornix.com` |
+| `SMTP_PORT` / `SMTP_SECURE` | `465` / `true` |
+| `SMTP_USER` / `SMTP_PASSWORD` | un compte créé dans cPanel › **Email Accounts** (ex. `no-reply@vendornix.com`) |
+| `EMAIL_FROM` | la même adresse que `SMTP_USER` |
+| `ADMIN_NOTIFICATION_EMAIL` | l'adresse qui reçoit les messages du site (par défaut : `OWNER_EMAIL`) |
+| `BACKUP_ENABLED` | `true` |
+| `MYSQLDUMP_PATH` | résultat de `which mysqldump` dans le Terminal (souvent `/usr/bin/mysqldump`) |
 
-Générer `JWT_SECRET` (sur ton ordinateur ou dans le Terminal cPanel) :
-`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+Générer `JWT_SECRET` : `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
 Clique **Create**.
 
 ## 5. Installation
 1. Sur la page de l'application : **Run NPM Install** (attends la fin).
-2. En haut de la page, copie la commande *« Enter to the virtual environment »*.
-3. cPanel › **Terminal** : colle-la, Entrée, puis :
-   ```bash
-   npm run db:setup
-   ```
-   Tu dois voir : ✓ Tables prêtes · ✓ Compte admin · ✓ Contenu de départ inséré
-4. Retour sur Setup Node.js App › **Restart**.
+2. **Restart**. C'est tout : au démarrage, le serveur applique les migrations de la base,
+   crée ton compte admin (s'il n'existe encore aucun utilisateur) et le contenu de départ.
+   Plus besoin du Terminal. (`npm run db:migrate` existe toujours si tu préfères le lancer à la main.)
 
 ## 6. Vérification
 - `https://iverbond.vendornix.com` → le site s'affiche.
-- `https://iverbond.vendornix.com/admin` → connexion avec ADMIN_EMAIL / ADMIN_PASSWORD.
-- Envoie-toi un message via la section Contact : il doit apparaître dans **Messages**.
+- `https://iverbond.vendornix.com/admin` → connexion avec OWNER_EMAIL / OWNER_PASSWORD.
+- Back office › **Base & emails** : « Envoyer le test » doit t'envoyer un email, « Sauvegarder maintenant » doit créer une sauvegarde.
+- Envoie-toi un message via la section Contact : il arrive dans **Messages** et par email.
 
 ## 7. Sécurité (après la première connexion)
-1. Supprime la variable `ADMIN_PASSWORD` dans Setup Node.js App, puis **Restart**.
-2. Change ton mot de passe dans **Mon compte**.
-3. Inclus `iverbond-portfolio/uploads/` (tes photos) dans tes sauvegardes cPanel.
+1. Supprime la variable `OWNER_PASSWORD` dans Setup Node.js App, puis **Restart**.
+2. Change ton mot de passe dans **Mon compte** (ou via « Mot de passe oublié ? » sur la page de connexion).
+3. Inclus `iverbond/portfolio/uploads/` (photos) et `backups/` dans tes sauvegardes cPanel.
+
+## Base de données : migrations et sauvegardes
+- **Migrations** : chaque fichier `server/db/migrations/NNN_nom.sql` est appliqué une seule fois, dans l'ordre, au démarrage
+  (suivi dans la table `schema_migrations`). Pour faire évoluer la base : ajoute `003_…sql`, ne modifie jamais un fichier déjà appliqué.
+- **Sauvegardes** : `mysqldump` compressé dans `backups/database/`, chaque nuit (`BACKUP_CRON`), les `BACKUP_RETENTION_COUNT` dernières gardées.
+  En cas d'échec, une alerte part par email. Téléchargement depuis le back office › **Base & emails**.
+- cPanel peut mettre l'application en veille la nuit si personne ne visite le site. Pour une sauvegarde garantie,
+  ajoute aussi une tâche dans cPanel › **Cron Jobs** :
+  `cd ~/iverbond/portfolio && source ~/nodevenv/iverbond/portfolio/*/bin/activate && npm run db:backup`
 
 ## Déploiement automatique (GitHub Actions + FTP)
 Une fois l'installation ci-dessus faite une première fois, chaque push sur la branche **`cpanel-deploy`** met le site à jour tout seul
@@ -98,3 +111,5 @@ Sur ton ordinateur : `pnpm package`, envoie le nouveau zip, extrais-le **par-des
 - **503 / l'app ne démarre pas** : regarde `stderr.log` dans `iverbond-portfolio/`, souvent une variable manquante
   (le message cite son nom) ou de mauvais identifiants MySQL.
 - **Connexion admin impossible alors que le mot de passe est bon** : le site n'est pas en HTTPS (étape 1.3).
+- **« Configuration invalide » dans stderr.log** : le message liste les variables à corriger (ex. JWT_SECRET trop court).
+- **Erreur 500 sur le site** : la base est inaccessible, vérifie DB_NAME / DB_USER / DB_PASSWORD et les privilèges (étape 2).

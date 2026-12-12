@@ -80,6 +80,7 @@ export default class AdminLayout {
     { path: '/admin/profil', label: 'Profil & passions', icon: 'profile' },
     { path: '/admin/messages', label: 'Messages', icon: 'mail' },
     { path: '/admin/compte', label: 'Mon compte', icon: 'key' },
+    { path: '/admin/systeme', label: 'Base & emails', icon: 'database' },
   ];
 
   protected async logout() {

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db/pool.js';
 import { pick, EMAIL_RE } from '../validate.js';
+import { mailContactMessage } from '../mail.js';
 
 export const publicRouter = Router();
 
@@ -40,4 +41,6 @@ publicRouter.post('/messages', contactLimiter, async (req, res) => {
   });
   await pool.query('INSERT INTO messages (name, email, body) VALUES (?, ?, ?)', [m.name, m.email, m.body]);
   res.status(201).json({ ok: true });
+  // Notification par email, après la réponse : le visiteur n'attend pas le serveur SMTP.
+  mailContactMessage(m);
 });

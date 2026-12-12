@@ -48,3 +48,4 @@ Thumbs.db
 /uploads/*
 !/uploads/.gitkeep
 /deploy
+/backups

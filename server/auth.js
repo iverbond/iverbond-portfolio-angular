@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 
 export const COOKIE = 'pf_session';
-const MAX_AGE_S = 60 * 60 * 24 * 7; // 7 jours
+const MAX_AGE_S = 60 * 60 * 24 * config.sessionTtlDays;
 
 export function setSession(res, user) {
   const token = jwt.sign({ sub: user.id, email: user.email }, config.jwtSecret, { expiresIn: MAX_AGE_S });
