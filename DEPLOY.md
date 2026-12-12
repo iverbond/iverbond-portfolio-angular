@@ -2,6 +2,7 @@
 
 Ce zip contient déjà le site compilé (`dist/`) et le serveur (`server/`, `app.cjs`, et `main.js` qui le lance).
 Son `package.json` ne liste que les dépendances du serveur : l'installation est légère.
+Le projet se développe avec **pnpm** ; sur le serveur, le « Run NPM Install » de cPanel (npm) fonctionne tel quel avec ce `package.json` simplifié.
 
 ## 1. Sous-domaine + HTTPS
 1. cPanel › **Domains** › *Create A New Domain* : `iverbond.vendornix.com`
@@ -89,7 +90,7 @@ Lancer à la main : onglet **Actions › Déployer sur cPanel (FTP) › Run work
 Le FTP ne peut pas lancer de commandes : si une **dépendance du serveur** change (rare), clique **Run NPM Install** dans Setup Node.js App.
 
 ## Mettre à jour plus tard
-Sur ton ordinateur : `npm run package`, envoie le nouveau zip, extrais-le **par-dessus** l'ancien dossier
+Sur ton ordinateur : `pnpm package`, envoie le nouveau zip, extrais-le **par-dessus** l'ancien dossier
 (tes photos dans `uploads/` sont conservées), puis **Restart**. Si les dépendances ont changé : **Run NPM Install** avant.
 
 ## En cas de problème

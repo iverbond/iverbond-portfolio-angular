@@ -14,7 +14,7 @@ const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 const SERVER_DEPS = ['express', 'mysql2', 'bcryptjs', 'jsonwebtoken', 'cookie-parser', 'multer', 'helmet', 'express-rate-limit', 'dotenv'];
 
 console.log('› Compilation du site…');
-run('npx ng build --configuration production');
+run('node node_modules/@angular/cli/bin/ng.js build --configuration production');
 
 console.log('› Préparation du dossier…');
 fs.rmSync(out, { recursive: true, force: true });

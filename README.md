@@ -24,20 +24,20 @@ tableau de bord, **Memories** (upload par glisser-déposer, facette, légende, o
 ---
 
 ## Développement local
-Prérequis : Node 20+, MySQL ou MariaDB.
+Prérequis : Node 20+, pnpm (`corepack enable`), MySQL ou MariaDB.
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env          # puis remplis DB_*, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-npm run db:setup              # crée les tables, ton compte admin et le contenu de départ
-npm run server:dev            # API sur http://localhost:3000
-npm start                     # site sur http://localhost:4200 (les appels /api sont redirigés vers le serveur)
+pnpm db:setup                 # crée les tables, ton compte admin et le contenu de départ
+pnpm server:dev               # API sur http://localhost:3000
+pnpm start                    # site sur http://localhost:4200 (les appels /api sont redirigés vers le serveur)
 ```
 
 ## Déploiement sur cPanel
 
 1. **Base de données** — cPanel › *MySQL Databases* : crée une base, un utilisateur, et donne-lui *ALL PRIVILEGES* sur la base.
-2. **Compiler le site sur ton ordinateur** : `npm install && npm run build` (crée `dist/`).
+2. **Préparer le zip sur ton ordinateur** : `pnpm install && pnpm package` (crée `deploy/iverbond-portfolio.zip`, à extraire sur le serveur).
 3. **Envoyer les fichiers** dans un dossier hors de `public_html`, par ex. `~/portfolio` (Gestionnaire de fichiers ou Git) :
    tout le projet **sauf** `node_modules/`, `.env` et `.angular/`. N'oublie pas `dist/`.
 4. **Setup Node.js App** › *Create Application* :
@@ -52,7 +52,7 @@ npm start                     # site sur http://localhost:4200 (les appels /api 
 6. **Restart**. Le site est en ligne, le back office sur `https://ton-domaine/admin`.
 7. Sécurité : après le premier `db:setup`, retire `ADMIN_PASSWORD` des variables d'environnement, et change ton mot de passe dans *Mon compte*.
 
-Mise à jour du site : `npm run build` en local, renvoie `dist/` (et `server/` si modifié), puis **Restart** dans Setup Node.js App.
+Mise à jour du site : automatique via GitHub Actions (push sur `cpanel-deploy`), voir DEPLOY.md.
 Les photos envoyées depuis le back office sont dans `uploads/` : pense à l'inclure dans tes sauvegardes cPanel.
 
 ## Modifier le contenu
