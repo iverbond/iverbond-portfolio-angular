@@ -24,6 +24,7 @@ import { PortfolioStore } from '../shared/portfolio.store';
             </span>
           </p>
           <p class="tagline">{{ p.tagline }}</p>
+          <p class="term" aria-hidden="true"><span class="prompt">&gt;</span> status --now <span class="out">building_products · {{ p.roles.length }} roles · online</span><span class="caret"></span></p>
           <div class="meta">
             <span>◎ {{ p.location }}</span>
             <a href="#memories" class="cta">Ouvrir l’album <span aria-hidden="true">↘</span></a>
@@ -67,6 +68,7 @@ import { PortfolioStore } from '../shared/portfolio.store';
     .rotator { position: relative; display: inline-grid; }
     .rotator em { grid-area: 1 / 1; color: var(--accent); opacity: 0; transform: translateY(70%); transition: opacity .6s, transform .8s var(--ease); white-space: nowrap; }
     .rotator em.on { opacity: 1; transform: none; }
+    .term { display: none; }
     .tagline { max-width: 34rem; color: var(--muted); margin: 1.6rem 0 2.2rem; animation: fade 1s 1.1s both; }
     .meta { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); animation: fade 1s 1.3s both; }
     .cta {

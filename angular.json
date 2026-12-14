@@ -54,7 +54,8 @@
             "styles": [
               "src/lenis.css",
               "src/styles.scss",
-              "src/admin.scss"
+              "src/admin.scss",
+              "src/gx.scss"
             ]
           },
           "configurations": {

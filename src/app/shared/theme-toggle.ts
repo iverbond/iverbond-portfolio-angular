@@ -4,6 +4,10 @@ import { ThemeService } from './theme.service';
 @Component({
   selector: 'theme-toggle',
   template: `
+    <button class="skin" (click)="theme.toggleSkin()" [attr.aria-label]="theme.skin() === 'gx' ? 'Passer au style élégant' : 'Passer au style gaming'"
+            [attr.title]="theme.skin() === 'gx' ? 'Style élégant' : 'Style gaming'">
+      {{ theme.skin() === 'gx' ? 'Aa' : 'GX' }}
+    </button>
     <button (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
             [attr.title]="theme.theme() === 'dark' ? 'Mode clair' : 'Mode sombre'">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
@@ -15,7 +19,9 @@ import { ThemeService } from './theme.service';
       </svg>
     </button>
   `,
+  host: { style: 'display:inline-flex;gap:8px' },
   styles: `
+    .skin { font: 600 12px/1 'JetBrains Mono', monospace; letter-spacing: .04em; }
     button {
       width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
       background: none; border: 1px solid var(--line); color: var(--ink); transition: border-color .3s, transform .5s var(--ease);

@@ -1,0 +1,260 @@
+/* =====================================================================
+ *  Style « Gaming / Geek » (html[data-skin='gx'])
+ *  Néons bleus, typo tech, coins biseautés, HUD, scanlines, glitch.
+ *  Tout est surchargé ici : le style « élégant » reste intact.
+ * ===================================================================== */
+
+$cut: 14px;
+@mixin chamfer($c: $cut) {
+  border-radius: 0 !important;
+  clip-path: polygon($c 0, 100% 0, 100% calc(100% - #{$c}), calc(100% - #{$c}) 100%, 0 100%, 0 $c);
+}
+
+html[data-skin='gx'] {
+  --serif: 'Chakra Petch', 'Rajdhani', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --neon: #2fa8ff;
+  --neon-2: #19e3c9;
+  --glow: 0 0 18px color-mix(in srgb, var(--neon) 55%, transparent);
+  --glow-strong: 0 0 6px var(--neon), 0 0 28px color-mix(in srgb, var(--neon) 60%, transparent);
+}
+html[data-skin='gx'][data-theme='dark'], html[data-skin='gx']:not([data-theme]) {
+  --bg: #04070d;
+  --bg-soft: #0a1220;
+  --hover: #0f1b2e;
+  --line: rgba(47, 168, 255, 0.16);
+  --line-strong: rgba(47, 168, 255, 0.34);
+  --muted: rgba(214, 232, 255, 0.66);
+  --faint: rgba(214, 232, 255, 0.4);
+  --ink: #e6f2ff;
+  --pro: #1e7fcb;
+  --pro-ink: #4fb6ff;
+  --perso: #14a89b;
+  --perso-ink: #2ee8d2;
+  --signature-text: linear-gradient(100deg, #8fd0ff, #2fa8ff 45%, #19e3c9);
+}
+html[data-skin='gx'][data-theme='light'] {
+  --neon: #1e7fcb;
+  --neon-2: #0f8f84;
+  --line: rgba(30, 127, 203, 0.2);
+  --line-strong: rgba(30, 127, 203, 0.4);
+  --glow: 0 0 14px rgba(30, 127, 203, 0.25);
+  --glow-strong: 0 0 10px rgba(30, 127, 203, 0.35);
+}
+
+/* ───────── Fond : grille + halo, scanlines à la place du grain ───────── */
+html[data-skin='gx'] body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, color-mix(in srgb, var(--neon) 14%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--neon-2) 10%, transparent), transparent 60%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--bg);
+  background-attachment: fixed;
+}
+html[data-skin='gx'] body::after {
+  inset: 0;
+  opacity: 0.5;
+  animation: none;
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+}
+html[data-skin='gx'][data-theme='light'] body::after { opacity: 0.12; }
+
+/* ───────── Typo ───────── */
+html[data-skin='gx'] .display {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  em { font-style: normal; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--neon) 50%, transparent)); }
+}
+html[data-skin='gx'] .eyebrow {
+  font-family: var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--neon-2);
+  &::before { content: '//'; width: auto; height: auto; background: none; color: var(--neon); }
+}
+html[data-skin='gx'] .tag {
+  font-family: var(--mono);
+  border-radius: 0;
+  @include chamfer(6px);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border: 0;
+}
+
+/* ───────── Barre de navigation ───────── */
+html[data-skin='gx'] .nav .logo { font-family: var(--serif); font-weight: 700; letter-spacing: 0.02em; }
+html[data-skin='gx'] .nav .links a { font-family: var(--mono); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; }
+html[data-skin='gx'] .nav .lens { @include chamfer(10px); border-radius: 0; background: color-mix(in srgb, var(--bg-soft) 80%, transparent); }
+html[data-skin='gx'] .nav .lens .pill { border-radius: 0; @include chamfer(8px); box-shadow: var(--glow); background: linear-gradient(90deg, var(--pro), var(--neon)); }
+html[data-skin='gx'] .nav .lens button { font-family: var(--mono); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.08em; }
+html[data-skin='gx'] theme-toggle button { border-radius: 0 !important; @include chamfer(10px); background: var(--bg-soft); }
+html[data-skin='gx'] .progress { height: 3px; box-shadow: var(--glow-strong); }
+
+/* ───────── Accueil ───────── */
+html[data-skin='gx'] .hero {
+  .hello { font-family: var(--mono); text-transform: uppercase; font-size: 0.85rem; color: var(--neon-2); &::before { content: '> '; color: var(--neon); } }
+  .name {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    font-size: clamp(2.6rem, 6.2vw, 6.5rem);
+    white-space: nowrap;
+    text-shadow: 0 0 22px color-mix(in srgb, var(--neon) 45%, transparent);
+    animation: gx-glitch 4.5s steps(1) infinite;
+  }
+  .roles { font-family: var(--mono); font-size: clamp(1rem, 1.8vw, 1.35rem); text-transform: uppercase; }
+  .rotator em { font-style: normal; color: var(--neon); text-shadow: var(--glow); }
+  .term {
+    display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--muted); margin: -1rem 0 2rem;
+    padding: 0.7rem 1rem; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 85%, transparent);
+    max-width: 34rem; @include chamfer(10px);
+    .prompt { color: var(--neon); } .out { color: var(--neon-2); }
+    .caret { display: inline-block; width: 0.55em; height: 1em; margin-left: 4px; vertical-align: -2px; background: var(--neon); animation: gx-blink 1s steps(1) infinite; }
+  }
+  .cta {
+    border-radius: 0; @include chamfer(12px);
+    background: linear-gradient(90deg, var(--pro), var(--neon)); color: #fff;
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem;
+    box-shadow: var(--glow);
+  }
+  .portrait img { border-radius: 0; @include chamfer(36px); filter: saturate(1.1) contrast(1.05); }
+  .portrait::before {
+    inset: -12px; border-radius: 0; border: 0;
+    background:
+      linear-gradient(var(--neon), var(--neon)) top left / 40px 2px no-repeat,
+      linear-gradient(var(--neon), var(--neon)) top left / 2px 40px no-repeat,
+      linear-gradient(var(--neon), var(--neon)) top right / 40px 2px no-repeat,
+      linear-gradient(var(--neon), var(--neon)) top right / 2px 40px no-repeat,
+      linear-gradient(var(--neon-2), var(--neon-2)) bottom left / 40px 2px no-repeat,
+      linear-gradient(var(--neon-2), var(--neon-2)) bottom left / 2px 40px no-repeat,
+      linear-gradient(var(--neon-2), var(--neon-2)) bottom right / 40px 2px no-repeat,
+      linear-gradient(var(--neon-2), var(--neon-2)) bottom right / 2px 40px no-repeat;
+    filter: drop-shadow(0 0 6px var(--neon));
+  }
+  figcaption { border-radius: 0; @include chamfer(10px); font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .scroll { border-radius: 0; @include chamfer(6px); border-color: var(--neon); }
+}
+html[data-skin='gx'] .marquee {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--bg-soft) 70%, transparent);
+  .track { font-family: var(--serif); font-style: normal; font-weight: 600; text-transform: uppercase; }
+  .track i { color: var(--neon-2); text-shadow: var(--glow); }
+}
+
+/* ───────── Manifeste & frise ───────── */
+html[data-skin='gx'] .manifesto p.lead { font-weight: 500; }
+html[data-skin='gx'] .manifesto p:not(.lead) { font-family: var(--sans); font-weight: 300; }
+html[data-skin='gx'] .manifesto .sign { font-family: var(--mono); font-style: normal; font-size: 1rem; }
+html[data-skin='gx'] .timeline {
+  .line-fill { box-shadow: var(--glow-strong); }
+  .dot { border-radius: 0; transform: rotate(45deg); box-shadow: 0 0 12px currentColor; }
+  .card {
+    @include chamfer(18px);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--neon) 8%, var(--bg-soft)), var(--bg-soft));
+    &:hover { border-color: var(--neon); box-shadow: inset 0 0 30px color-mix(in srgb, var(--neon) 14%, transparent); }
+  }
+  .year { font-family: var(--mono); font-weight: 500; font-size: 1.6rem; color: var(--neon); text-shadow: var(--glow); }
+  h3 { text-transform: uppercase; font-weight: 600; letter-spacing: 0.01em; }
+}
+
+/* ───────── Projets ───────── */
+html[data-skin='gx'] #projets {
+  .project {
+    @include chamfer(28px);
+    &:hover { border-color: var(--c); box-shadow: inset 0 0 60px color-mix(in srgb, var(--c) 18%, transparent); }
+  }
+  .num { font-family: var(--mono); font-weight: 500; text-shadow: 0 0 24px var(--c); }
+  .num::before { content: '#'; opacity: 0.5; }
+  .kind, .role { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; }
+  h3 { text-transform: uppercase; font-weight: 700; }
+  .stack li { border-radius: 0; @include chamfer(6px); font-family: var(--mono); font-size: 0.72rem; }
+  .visit { border-radius: 0; @include chamfer(12px); }
+}
+
+/* ───────── Album ───────── */
+html[data-skin='gx'] #memories {
+  .filters button { border-radius: 0; @include chamfer(10px); font-family: var(--mono); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.06em; }
+  .filters button.active { box-shadow: var(--glow); }
+  .photo {
+    @include chamfer(20px);
+    transform: none;
+    &::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+      background: repeating-linear-gradient(0deg, rgba(47, 168, 255, 0.12) 0 1px, transparent 1px 3px);
+    }
+    &:hover { transform: translateY(-4px); box-shadow: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--neon) 60%, transparent)); }
+    &:hover::after { opacity: 1; }
+  }
+  .overlay strong { font-family: var(--serif); text-transform: uppercase; font-weight: 600; }
+  .overlay small { font-family: var(--mono); }
+}
+html[data-skin='gx'] .lightbox {
+  .lb-nav, .lb-close { border-radius: 0; @include chamfer(10px); }
+  figure img { border-radius: 0; @include chamfer(24px); }
+  figcaption h3 { text-transform: uppercase; font-weight: 600; }
+}
+
+/* ───────── Hors écran ───────── */
+html[data-skin='gx'] #hors-ecran {
+  .passions li { @include chamfer(18px); &:hover { box-shadow: inset 0 0 40px color-mix(in srgb, var(--perso) 14%, transparent); } }
+  .icon { text-shadow: 0 0 14px currentColor; }
+  h3 { text-transform: uppercase; font-weight: 600; }
+  .now { @include chamfer(22px); background: linear-gradient(150deg, var(--navy), #0c2a4a 60%, #0b3d3a); color: #e6f2ff; }
+  .now .label { font-family: var(--mono); }
+  .now dt { font-family: var(--mono); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.08em; }
+  .now dd { font-family: var(--serif); }
+  .now dl div { border-top-color: rgba(230, 242, 255, 0.14); }
+  .now .values li { border-radius: 0; @include chamfer(6px); border-color: rgba(230, 242, 255, 0.3); font-family: var(--mono); font-size: 0.75rem; }
+}
+
+/* ───────── Contact ───────── */
+html[data-skin='gx'] #contact {
+  h2 { text-transform: uppercase; font-weight: 700; letter-spacing: -0.01em; animation: gx-glitch 6s steps(1) infinite; }
+  h2 em { font-style: normal; }
+  input, textarea { border-radius: 0; @include chamfer(10px); font-family: var(--mono); font-size: 0.9rem; }
+  input:focus, textarea:focus { border-color: var(--neon); box-shadow: inset 0 0 0 1px var(--neon); }
+  button { border-radius: 0; @include chamfer(12px); background: linear-gradient(90deg, var(--pro), var(--neon)); color: #fff; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  .links a { font-family: var(--mono); }
+  .foot { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; }
+}
+
+/* ───────── Back office ───────── */
+html[data-skin='gx'] {
+  .a-card, .a-item, .tile, .drop, .a-empty { @include chamfer(16px); }
+  .a-btn, .a-seg, .a-seg button, .a-facet button, .a-field input, .a-field textarea, .a-field select { border-radius: 0; @include chamfer(8px); }
+  .a-btn { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; }
+  .a-btn.primary, .a-btn.light { background: linear-gradient(90deg, var(--pro), var(--neon)); color: #fff; border-color: transparent; box-shadow: var(--glow); }
+  .a-btn.icon { width: 44px; }
+  .a-head h1 { text-transform: uppercase; font-weight: 600; }
+  .a-head .kicker { font-family: var(--mono); text-transform: uppercase; color: var(--neon-2); &::before { content: '// '; color: var(--neon); } }
+  .a-card h2 { text-transform: uppercase; font-weight: 600; letter-spacing: 0.01em; }
+  .a-tag, .a-hint, .a-field { font-family: var(--mono); }
+  .a-field { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+  .a-field input, .a-field textarea, .a-field select { text-transform: none; letter-spacing: 0; }
+  .a-item.on, .tile.on { box-shadow: inset 0 0 24px color-mix(in srgb, var(--neon) 18%, transparent); }
+  .a-switch input { border-radius: 0; @include chamfer(6px); }
+  .a-switch input::after { border-radius: 0; }
+}
+
+/* ───────── Animations ───────── */
+@keyframes gx-blink { 50% { opacity: 0; } }
+@keyframes gx-glitch {
+  0%, 92%, 100% { transform: none; filter: none; }
+  93% { transform: translate(2px, -1px) skewX(-6deg); filter: drop-shadow(-3px 0 0 #ff2bd6) drop-shadow(3px 0 0 #19e3c9); }
+  95% { transform: translate(-2px, 1px); filter: drop-shadow(3px 0 0 #ff2bd6) drop-shadow(-3px 0 0 #2fa8ff); }
+  97% { transform: translate(1px, 0) skewX(4deg); filter: drop-shadow(-2px 0 0 #2fa8ff); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='gx'] .hero .name, html[data-skin='gx'] #contact h2 { animation: none; }
+}
+
+// Carte « inversée » du back office : panneau marine + liseré néon en GX
+html[data-skin='gx'] .a-card.light {
+  background: linear-gradient(150deg, #0d2340, #0a1628 60%, #06302e);
+  color: #eef4fb;
+  border: 1px solid color-mix(in srgb, var(--neon) 35%, transparent);
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--neon) 10%, transparent);
+  a, h2 { color: #eef4fb; }
+  a:hover { color: var(--neon); }
+}
