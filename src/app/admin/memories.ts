@@ -23,19 +23,26 @@ import { Facet, Lens } from '../data/portfolio.model';
         </div>
       </header>
 
-      <label class="drop" [class.over]="dragOver()" (dragover)="$event.preventDefault(); dragOver.set(true)"
-             (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+      <div class="drop" [class.over]="dragOver()" [class.busy]="uploading()" role="button" tabindex="0"
+           aria-label="Ajouter des photos" (click)="picker.click()" (keydown.enter)="picker.click()" (keydown.space)="$event.preventDefault(); picker.click()"
+           (dragover)="$event.preventDefault(); dragOver.set(true)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
         <a-icon name="upload" [size]="34" />
-        <span>
+        <span class="txt">
           <strong>{{ uploading() ? 'Envoi en cours…' : 'Glisse tes photos ici, ou clique pour choisir' }}</strong>
-          <small>JPG, PNG, WebP ou GIF · 8 Mo max par photo · ajoutées comme
-            <select [(ngModel)]="uploadFacet" (click)="$event.stopPropagation()" aria-label="Facette des nouvelles photos">
-              <option value="perso">Perso</option><option value="pro">Pro</option>
-            </select>
-          </small>
+          <small>JPG, PNG, WebP ou GIF · 8 Mo max par photo</small>
         </span>
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple (change)="onPick($event)" hidden />
-      </label>
+        <div class="opts" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+          <span class="lbl">Ajouter comme</span>
+          <div class="a-facet" role="group" aria-label="Facette des nouvelles photos">
+            <button type="button" class="pro" [class.on]="uploadFacet() === 'pro'" (click)="uploadFacet.set('pro')">Pro</button>
+            <button type="button" class="perso" [class.on]="uploadFacet() === 'perso'" (click)="uploadFacet.set('perso')">Perso</button>
+          </div>
+          <button type="button" class="a-btn primary" [disabled]="uploading()" (click)="picker.click()">
+            <a-icon name="upload" [size]="16" /> Choisir des photos
+          </button>
+        </div>
+        <input #picker type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple (change)="onPick($event)" hidden />
+      </div>
 
       <div class="a-split">
         <section class="main">
@@ -98,7 +105,11 @@ import { Facet, Lens } from '../data/portfolio.model';
     .drop.over { border-color: var(--pro); background: var(--hover); }
     .drop strong { display: block; font-weight: 500; color: var(--ink); }
     .drop small { font-size: 13px; color: var(--muted); }
-    .drop select { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; padding: 2px 6px; font: inherit; }
+    .drop.busy { opacity: .7; pointer-events: none; }
+    .drop:focus-visible { outline: 2px solid var(--pro); outline-offset: 3px; }
+    .drop .txt { text-align: left; }
+    .drop .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; cursor: default; }
+    .drop .lbl { font-size: 13px; color: var(--muted); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
     .tile { padding: 0; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg-soft); cursor: pointer; text-align: left; color: var(--ink); font: inherit; }
     .tile.on { border-color: var(--pro); }
@@ -123,7 +134,7 @@ export default class AdminMemories {
   protected readonly busy = signal(false);
   protected readonly uploading = signal(false);
   protected readonly dragOver = signal(false);
-  protected uploadFacet: Facet = 'perso';
+  protected readonly uploadFacet = signal<Facet>('perso');
   protected readonly tabs: { value: Lens; label: string }[] = [
     { value: 'all', label: 'Tout' }, { value: 'pro', label: 'Pro' }, { value: 'perso', label: 'Perso' },
   ];
@@ -162,7 +173,7 @@ export default class AdminMemories {
     if (!files.length) return;
     this.uploading.set(true);
     try {
-      const created = await this.api.upload(files, this.uploadFacet);
+      const created = await this.api.upload(files, this.uploadFacet());
       this.items.update((l) => [...l, ...created]);
       this.toast.show(`${created.length} photo(s) ajoutée(s)`);
       if (created[0]) this.select(created[0]);
